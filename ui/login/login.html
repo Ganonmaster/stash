@@ -24,6 +24,25 @@
 </head>
 
 <script>
+    // Only allow redirects to a path on this origin. Anything else (other
+    // origins, javascript: and data: URLs) falls back to the application root.
+    function safeReturnURL(returnURL) {
+        var fallback = document.baseURI;
+        if (!returnURL) {
+            return fallback;
+        }
+
+        try {
+            var url = new URL(returnURL, window.location.origin);
+            if (url.origin !== window.location.origin) {
+                return fallback;
+            }
+            return url.pathname + url.search + url.hash;
+        } catch (e) {
+            return fallback;
+        }
+    }
+
     function login() {
         var username = document.getElementById("username").value;
         var password = document.getElementById("password").value;
@@ -35,7 +54,7 @@
         xhr.onreadystatechange = function() {
             if (xhr.readyState == 4) {
                 if (xhr.status == 200) {
-                    window.location.replace(returnURL);
+                    window.location.replace(safeReturnURL(returnURL));
                 } else {
                     document.getElementsByClassName("login-error")[0].innerHTML = localeStrings.invalid_credentials;
                 }
